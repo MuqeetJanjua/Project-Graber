@@ -7,8 +7,11 @@ import { SEARCH_JOBS_QUERY, buildSearchVariables } from './upwork/queries.js';
 import { mockSearchResult } from './dry-run/fixtures.js';
 import { buildDraftProposal, savePendingDraft, loadMuqeetProfile } from './proposals/draft.js';
 import { submitApprovedProposal } from './proposals/submit.js';
-import { approveDraft, listPendingDrafts } from './storage/approvals.js';
-import { printAuthInstructions, runAuthListenFlow } from './upwork/oauth.js';
+import { approveDraft, rejectDraft, listPendingDrafts } from './storage/approvals.js';
+import { findJobById } from './storage/opportunities.js';
+import { appendAudit, auditPath } from './storage/audit.js';
+import { printAuthInstructions, runAuthListenFlow, refreshAccessToken, persistTokens } from './upwork/oauth.js';
+import { fetchAccountContext, printAccountContext } from './upwork/account.js';
 
 const [command, ...args] = process.argv.slice(2);
 
@@ -64,10 +67,9 @@ async function runDraft() {
     console.error('Usage: npm run draft -- <jobId>');
     process.exit(1);
   }
-  const mock = mockSearchResult();
-  const job = mock.marketplaceJobPostingsSearch.edges.find((e) => e.node.id === jobId)?.node;
+  const job = findJobById(jobId);
   if (!job) {
-    console.error('Job not found in current opportunities (dry-run uses fixture ids)');
+    console.error('Job not found. Run npm run search (or dry-run) first.');
     process.exit(1);
   }
   const draft = buildDraftProposal(job, profile);
@@ -93,8 +95,21 @@ async function main() {
         process.exit(1);
       }
       const draft = approveDraft(id);
+      appendAudit('approve', { draftId: id, jobReference: draft.jobReference });
       console.log(`Approved ${id} at ${draft.approvedAt}`);
       console.log('Submit only when ready: npm run submit --', id);
+      break;
+    }
+    case 'reject': {
+      const id = args[0];
+      const reason = args.slice(1).join(' ') || '';
+      if (!id) {
+        console.error('Usage: npm run reject -- <draft-uuid> [reason]');
+        process.exit(1);
+      }
+      const draft = rejectDraft(id, reason);
+      appendAudit('reject', { draftId: id, reason });
+      console.log(`Rejected ${id} at ${draft.rejectedAt}`);
       break;
     }
     case 'submit': {
@@ -122,6 +137,20 @@ async function main() {
         printAuthInstructions();
       }
       break;
+    case 'whoami': {
+      const settings = getSettings();
+      const ctx = await fetchAccountContext(settings.upwork, { dryRun: settings.dryRun });
+      printAccountContext(ctx);
+      break;
+    }
+    case 'refresh-token': {
+      const tokens = await refreshAccessToken();
+      const file = persistTokens(tokens);
+      appendAudit('token_refresh', { file });
+      console.log(`Refreshed tokens → ${file}`);
+      console.log(`UPWORK_ACCESS_TOKEN=${tokens.access_token}`);
+      break;
+    }
     default:
       console.log(`Opportunity Grabber (Project Graber)
 
@@ -130,9 +159,14 @@ Commands:
   search          marketplaceJobPostingsSearch (or mock if DRY_RUN)
   draft <jobId>   Create pending draft JSON
   approve <id>    Mark draft approved (required before submit)
+  reject <id>     Reject draft (blocks submit)
   submit <id>     createJobProposal — only if approved
   list-pending    List drafts in data/pending-approvals/
+  whoami          User + org IDs for .env (mock in dry-run)
+  refresh-token   OAuth refresh → data/tokens.json
   auth [--listen] OAuth2 connect instructions / local callback
+
+Audit log: ${auditPath()}
 `);
   }
 }

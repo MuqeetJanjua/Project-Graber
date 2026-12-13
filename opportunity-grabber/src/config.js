@@ -22,6 +22,16 @@ function loadEnvFile() {
 
 loadEnvFile();
 
+function loadTokenFile() {
+  const tokenPath = resolve(root, 'data', 'tokens.json');
+  if (!existsSync(tokenPath)) return null;
+  try {
+    return JSON.parse(readFileSync(tokenPath, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
 export const paths = {
   root,
   data: resolve(root, 'data'),
@@ -35,6 +45,8 @@ export function getSettings() {
   const dryRun =
     dryRunEnv === undefined || dryRunEnv === '' || dryRunEnv === 'true' || dryRunEnv === '1';
 
+  const fileTokens = loadTokenFile();
+
   return {
     dryRun,
     upwork: {
@@ -42,8 +54,8 @@ export function getSettings() {
       clientSecret: process.env.UPWORK_CLIENT_SECRET || '',
       redirectUri:
         process.env.UPWORK_REDIRECT_URI || 'http://127.0.0.1:3847/callback',
-      accessToken: process.env.UPWORK_ACCESS_TOKEN || '',
-      refreshToken: process.env.UPWORK_REFRESH_TOKEN || '',
+      accessToken: process.env.UPWORK_ACCESS_TOKEN || fileTokens?.access_token || '',
+      refreshToken: process.env.UPWORK_REFRESH_TOKEN || fileTokens?.refresh_token || '',
       tenantId: process.env.UPWORK_API_TENANT_ID || '',
       teamOrgId: process.env.UPWORK_TEAM_ORG_ID || '',
       graphqlUrl: 'https://api.upwork.com/graphql',

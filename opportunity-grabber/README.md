@@ -24,9 +24,10 @@ Also aware of:
 cd opportunity-grabber
 npm install   # no production dependencies
 npm run dry-run
+npm run whoami
 ```
 
-This runs a mock `marketplaceJobPostingsSearch`, writes `data/opportunities.json`, and creates a sample draft under `data/pending-approvals/`.
+This runs a mock `marketplaceJobPostingsSearch`, writes `data/opportunities.json`, creates a sample draft under `data/pending-approvals/`, and prints mock org/user IDs via `whoami`.
 
 ## Configuration
 
@@ -45,7 +46,15 @@ npm run auth:upwork
 node src/cli.js auth --listen
 ```
 
-Paste tokens into `.env` (`UPWORK_ACCESS_TOKEN`, `UPWORK_REFRESH_TOKEN`). Set `UPWORK_API_TENANT_ID` and `UPWORK_TEAM_ORG_ID` from GraphQL organization queries after connect.
+Successful `auth --listen` writes `data/tokens.json` (gitignored). You can also paste tokens into `.env`.
+
+Run `npm run whoami` to print `user.id`, `user.nid`, and company selector organization IDs for:
+
+- `UPWORK_API_TENANT_ID`
+- `UPWORK_TEAM_ORG_ID`
+- `config/contractor.json` → `selectedContractor` (see `contractor.json.example`)
+
+Refresh access tokens: `npm run refresh-token`
 
 **Do not** commit `.env` or scrape browser sessions.
 
@@ -56,10 +65,15 @@ npm run search
 npm run draft -- dry-run-job-001   # or use job id from search output
 npm run list-pending
 npm run approve -- <draft-uuid>
+npm run reject -- <draft-uuid>     # optional reason text after id
 npm run submit -- <draft-uuid>     # calls createJobProposal only when approved
 ```
 
-`submit` refuses drafts that are not `approved`. With `DRY_RUN=true` and no token, submit returns a **simulated** result instead of hitting Upwork.
+`submit` refuses drafts that are not `approved`. With `DRY_RUN=true` and no token, submit returns a **simulated** result instead of hitting Upwork. Approve/submit/reject events append to `data/audit.jsonl`.
+
+### Fiverr (manual)
+
+See `config/fiverr-checklist.md` — no API integration in v0.2.
 
 ## Architecture
 

@@ -1,12 +1,8 @@
 import http from 'node:http';
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { URL } from 'node:url';
-import { getSettings } from '../config.js';
-
-const SCOPES = [
-  'read_public',
-  // Human-readable names from API Center (exact strings when configuring the key):
-  // Common Entities - Read-Only Access, Read marketplace Job Postings, Submit Proposal
-].join(' ');
+import { getSettings, paths } from '../config.js';
 
 export function buildAuthorizeUrl(state) {
   const { upwork } = getSettings();
@@ -46,6 +42,46 @@ export async function exchangeCodeForToken(code) {
     throw new Error(`Token exchange failed: ${JSON.stringify(json)}`);
   }
   return json;
+}
+
+export async function refreshAccessToken(refreshToken) {
+  const { upwork } = getSettings();
+  if (!upwork.clientId || !upwork.clientSecret) {
+    throw new Error('UPWORK_CLIENT_ID and UPWORK_CLIENT_SECRET required for refresh');
+  }
+  const token = refreshToken || upwork.refreshToken;
+  if (!token) {
+    throw new Error('Missing refresh token (UPWORK_REFRESH_TOKEN or argument)');
+  }
+
+  const body = new URLSearchParams({
+    grant_type: 'refresh_token',
+    refresh_token: token,
+    client_id: upwork.clientId,
+    client_secret: upwork.clientSecret,
+  });
+
+  const res = await fetch(upwork.tokenUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body,
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(`Token refresh failed: ${JSON.stringify(json)}`);
+  }
+  return json;
+}
+
+export function persistTokens(tokens) {
+  const file = resolve(paths.data, 'tokens.json');
+  const payload = {
+    access_token: tokens.access_token,
+    refresh_token: tokens.refresh_token || undefined,
+    updatedAt: new Date().toISOString(),
+  };
+  writeFileSync(file, JSON.stringify(payload, null, 2), 'utf8');
+  return file;
 }
 
 /**
@@ -116,7 +152,8 @@ export async function runAuthListenFlow() {
     console.warn('Warning: state mismatch');
   }
   const tokens = await exchangeCodeForToken(code);
-  console.log('\nToken response (store in .env, do not commit):\n');
+  const file = persistTokens(tokens);
+  console.log(`\nWrote ${file} (gitignored). Also add to .env:\n`);
   console.log(`UPWORK_ACCESS_TOKEN=${tokens.access_token}`);
   if (tokens.refresh_token) console.log(`UPWORK_REFRESH_TOKEN=${tokens.refresh_token}`);
 }
