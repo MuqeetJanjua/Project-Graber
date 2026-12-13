@@ -89,7 +89,7 @@ export function printAuthInstructions() {
     authorizeUrl = buildAuthorizeUrl(state);
   } catch (e) {
     console.error(e.message);
-    console.log('\nFeasibility doc: see opportunity-grabber README and store internal/upwork-api-feasibility.md');
+    console.log('\nFeasibility doc: see the README and store internal/upwork-api-feasibility.md');
     return;
   }
 
