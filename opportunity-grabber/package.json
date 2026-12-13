@@ -1,6 +1,6 @@
 {
   "name": "@muqeet/opportunity-grabber",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Upwork-first freelance opportunity finder with approval-gated proposal submit",
   "type": "module",
   "main": "src/cli.js",
@@ -11,7 +11,10 @@
     "approve": "node src/cli.js approve",
     "submit": "node src/cli.js submit",
     "auth:upwork": "node src/cli.js auth",
-    "list-pending": "node src/cli.js list-pending"
+    "list-pending": "node src/cli.js list-pending",
+    "reject": "node src/cli.js reject",
+    "whoami": "node src/cli.js whoami",
+    "refresh-token": "node src/cli.js refresh-token"
   },
   "engines": {
     "node": ">=18"

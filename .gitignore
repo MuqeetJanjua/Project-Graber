@@ -42,6 +42,8 @@ node_modules
 opportunity-grabber/.env
 opportunity-grabber/data/tokens.json
 opportunity-grabber/data/opportunities.json
+opportunity-grabber/data/audit.jsonl
+opportunity-grabber/config/contractor.json
 opportunity-grabber/data/pending-approvals/*.json
 !opportunity-grabber/data/pending-approvals/.gitkeep
 jspm_packages/
