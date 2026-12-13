@@ -1,0 +1,7 @@
+{
+  "name": "muqeet-default",
+  "skillsAny": ["react", "node", "typescript", "full stack", "web development"],
+  "excludeTerms": ["unpaid", "spec work", "contest"],
+  "minClientFeedbackScore": 4.0,
+  "notes": "Tune filters after live search; GraphQL filter fields map in src/upwork/queries.js"
+}

@@ -38,7 +38,12 @@ bower_components
 build/Release
 
 # Dependency directories
-node_modules/
+node_modules
+opportunity-grabber/.env
+opportunity-grabber/data/tokens.json
+opportunity-grabber/data/opportunities.json
+opportunity-grabber/data/pending-approvals/*.json
+!opportunity-grabber/data/pending-approvals/.gitkeep
 jspm_packages/
 
 # TypeScript v1 declaration files
