@@ -1,4 +1,16 @@
-# Cyclic - Express Hello World
+# Muqeet Janjua — express-hello-world / Project Graber
+
+## Opportunity Grabber (active app)
+
+The **Opportunity Grabber** for freelance job discovery and approval-gated Upwork proposals lives in:
+
+**[`opportunity-grabber/`](./opportunity-grabber/README.md)**
+
+See that README for setup, OAuth2, and dry-run without credentials.
+
+---
+
+## Legacy — Cyclic Express Hello World
 
 This is a basic starter Expressjs app with:
 
