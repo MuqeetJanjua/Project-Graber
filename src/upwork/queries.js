@@ -34,6 +34,47 @@ query SearchJobs($filter: MarketplaceJobPostingsSearchFilter) {
 }
 `;
 
+export const USER_QUERY = `
+query user {
+  user {
+    id
+    nid
+    rid
+    email
+    name
+  }
+}
+`;
+
+export const COMPANY_SELECTOR_QUERY = `
+query companySelector {
+  companySelector {
+    items {
+      title
+      organizationId
+      organizationRid
+      typeTitle
+      organizationType
+    }
+  }
+}
+`;
+
+export const ORGANIZATION_QUERY = `
+query organization {
+  organization {
+    id
+    name
+    type
+    childOrganizations {
+      id
+      name
+      type
+    }
+  }
+}
+`;
+
 export const CREATE_PROPOSAL_MUTATION = `
 mutation createJobProposal($input: CreateJobProposalInput!) {
   createJobProposal(input: $input) {

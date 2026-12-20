@@ -1,8 +1,10 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { writeFileSync } from 'node:fs';
 import { paths } from '../config.js';
 import { upworkGraphQL } from '../upwork/client.js';
 import { CREATE_PROPOSAL_MUTATION } from '../upwork/queries.js';
+import { appendAudit } from '../storage/audit.js';
 
 /**
  * Submission is blocked unless draft.status === 'approved'.
@@ -26,12 +28,14 @@ export async function submitApprovedProposal(draftId, settings) {
   }
 
   if (settings.dryRun && !settings.upwork.accessToken) {
-    return {
+    const simulated = {
       simulated: true,
       message:
         'DRY RUN: would call createJobProposal after approval. Set UPWORK_ACCESS_TOKEN and DRY_RUN=false to submit for real.',
       draftId,
     };
+    appendAudit('submit_simulated', { draftId, jobReference: draft.jobReference });
+    return simulated;
   }
 
   if (!settings.upwork.teamOrgId) {
@@ -59,5 +63,11 @@ export async function submitApprovedProposal(draftId, settings) {
     variables: { input },
   });
 
-  return data?.createJobProposal;
+  const result = data?.createJobProposal;
+  draft.status = 'submitted';
+  draft.submittedAt = new Date().toISOString();
+  draft.submitResult = result;
+  writeFileSync(file, JSON.stringify(draft, null, 2), 'utf8');
+  appendAudit('submit_live', { draftId, result, jobReference: draft.jobReference });
+  return result;
 }

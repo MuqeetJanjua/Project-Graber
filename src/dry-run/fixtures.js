@@ -19,6 +19,40 @@ export const MOCK_JOBS = [
   },
 ];
 
+export function mockAccountContext() {
+  return {
+    user: {
+      user: {
+        id: 'dry-run-contractor-uid',
+        nid: 'dry-run-odesk-user-id',
+        rid: 'dry-run-rid',
+        email: 'muqeet@example.com',
+        name: 'Muqeet Ahmad (dry-run)',
+      },
+    },
+    companySelector: {
+      companySelector: {
+        items: [
+          {
+            title: 'Muqeet Ahmad — Freelancer',
+            organizationId: 'dry-run-tenant-org-id',
+            typeTitle: 'Freelancer',
+            organizationType: 'Individual',
+          },
+        ],
+      },
+    },
+    organization: {
+      organization: {
+        id: 'dry-run-tenant-org-id',
+        name: 'Muqeet Ahmad (dry-run org)',
+        type: 'SoleProprietor',
+        childOrganizations: [],
+      },
+    },
+  };
+}
+
 export function mockSearchResult() {
   return {
     marketplaceJobPostingsSearch: {

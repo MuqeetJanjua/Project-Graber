@@ -1,0 +1,8 @@
+{
+  "selectedContractor": {
+    "id": "<user.id from npm run whoami>",
+    "oDeskUserID": "<user.nid from npm run whoami>"
+  },
+  "defaultChargedAmount": 0,
+  "notes": "Copy to contractor.json (gitignored) or merge into draft JSON before approve/submit"
+}

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { paths, loadJson } from '../config.js';
 
@@ -27,6 +27,7 @@ export function buildDraftProposal(job, profile) {
 }
 
 export function savePendingDraft(draft) {
+  applyContractorDefaults(draft);
   const file = resolve(paths.pendingApprovals, `${draft.id}.json`);
   writeFileSync(file, JSON.stringify(draft, null, 2), 'utf8');
   return file;
@@ -34,4 +35,21 @@ export function savePendingDraft(draft) {
 
 export function loadMuqeetProfile() {
   return loadJson(paths.muqeetProfile);
+}
+
+export function loadContractorDefaults() {
+  const file = resolve(paths.root, 'config', 'contractor.json');
+  if (!existsSync(file)) return {};
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+
+export function applyContractorDefaults(draft) {
+  const defaults = loadContractorDefaults();
+  if (defaults.selectedContractor && !draft.selectedContractor) {
+    draft.selectedContractor = defaults.selectedContractor;
+  }
+  if (defaults.defaultChargedAmount != null && draft.chargedAmount == null) {
+    draft.chargedAmount = defaults.defaultChargedAmount;
+  }
+  return draft;
 }

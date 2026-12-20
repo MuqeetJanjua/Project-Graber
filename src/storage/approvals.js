@@ -27,3 +27,19 @@ export function approveDraft(draftId) {
   writeFileSync(file, JSON.stringify(draft, null, 2), 'utf8');
   return draft;
 }
+
+export function rejectDraft(draftId, reason = '') {
+  const file = resolve(paths.pendingApprovals, `${draftId}.json`);
+  if (!existsSync(file)) {
+    throw new Error(`No pending draft found for id ${draftId}`);
+  }
+  const draft = JSON.parse(readFileSync(file, 'utf8'));
+  if (draft.status === 'submitted') {
+    throw new Error(`Draft ${draftId} already submitted`);
+  }
+  draft.status = 'rejected';
+  draft.rejectedAt = new Date().toISOString();
+  if (reason) draft.rejectReason = reason;
+  writeFileSync(file, JSON.stringify(draft, null, 2), 'utf8');
+  return draft;
+}

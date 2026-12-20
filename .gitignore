@@ -39,10 +39,20 @@ build/Release
 
 # Dependency directories
 node_modules
+<<<<<<< HEAD
+opportunity-grabber/.env
+opportunity-grabber/data/tokens.json
+opportunity-grabber/data/opportunities.json
+opportunity-grabber/data/audit.jsonl
+opportunity-grabber/config/contractor.json
+opportunity-grabber/data/pending-approvals/*.json
+!opportunity-grabber/data/pending-approvals/.gitkeep
+=======
 data/tokens.json
 data/opportunities.json
 data/pending-approvals/*.json
 !data/pending-approvals/.gitkeep
+>>>>>>> origin/main
 jspm_packages/
 
 # TypeScript v1 declaration files
