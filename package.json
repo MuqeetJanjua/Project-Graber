@@ -1,27 +1,23 @@
 {
-  "name": "express-hello-world",
-  "version": "1.0.0",
-  "description": "Expressjs Hello World example to provide faster start deploying on Cyclic platform",
-  "main": "server.js",
+  "name": "@muqeet/opportunity-grabber",
+  "version": "0.2.0",
+  "description": "Upwork-first freelance opportunity finder with approval-gated proposal submit",
+  "type": "module",
+  "main": "src/cli.js",
   "scripts": {
-    "serve": "nodemon --watch . server.js",
-    "start": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dry-run": "node src/cli.js dry-run",
+    "search": "node src/cli.js search",
+    "draft": "node src/cli.js draft",
+    "approve": "node src/cli.js approve",
+    "submit": "node src/cli.js submit",
+    "auth:upwork": "node src/cli.js auth",
+    "list-pending": "node src/cli.js list-pending",
+    "reject": "node src/cli.js reject",
+    "whoami": "node src/cli.js whoami",
+    "refresh-token": "node src/cli.js refresh-token"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/cyclic-software/express-hello-world.git"
+  "engines": {
+    "node": ">=18"
   },
-  "author": "Cyclic Software",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/cyclic-software/express-hello-world/issues"
-  },
-  "homepage": "https://github.com/cyclic-software/express-hello-world#readme",
-  "dependencies": {
-    "express": "^4.17.1"
-  },
-  "devDependencies": {
-    "nodemon": "^2.0.12"
-  }
+  "license": "MIT"
 }
